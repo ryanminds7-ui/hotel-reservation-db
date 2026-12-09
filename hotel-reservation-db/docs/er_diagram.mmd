@@ -1,0 +1,113 @@
+erDiagram
+    HOTEL ||--|{ ROOM : "has"
+    HOTEL ||--|{ STAFF : "employs"
+    ROOM_TYPE ||--|{ ROOM : "classifies"
+    ROOM_TYPE ||--o{ ROOM_TYPE_AMENITY : "offers"
+    AMENITY ||--o{ ROOM_TYPE_AMENITY : "included in"
+    GUEST ||--o{ BOOKING : "makes"
+    STAFF |o--o{ BOOKING : "creates"
+    BOOKING ||--|{ BOOKING_ROOM : "reserves"
+    ROOM ||--o{ BOOKING_ROOM : "is reserved in"
+    BOOKING ||--o{ PAYMENT : "is paid by"
+    BOOKING ||--o{ BOOKING_SERVICE : "adds"
+    SERVICE ||--o{ BOOKING_SERVICE : "is used in"
+    BOOKING ||--o| REVIEW : "receives"
+
+    HOTEL {
+        int hotel_id PK
+        varchar name UK
+        varchar address_line
+        varchar city
+        varchar country
+        varchar phone
+        varchar email UK
+        tinyint star_rating "CHECK 1-5"
+    }
+    ROOM_TYPE {
+        smallint room_type_id PK
+        varchar name UK
+        varchar description
+        tinyint max_occupancy "CHECK 1-10"
+        decimal base_price "CHECK > 0"
+    }
+    ROOM {
+        int room_id PK
+        int hotel_id FK
+        smallint room_type_id FK
+        varchar room_number "UK with hotel_id"
+        tinyint floor
+        enum status
+    }
+    AMENITY {
+        smallint amenity_id PK
+        varchar name UK
+    }
+    ROOM_TYPE_AMENITY {
+        smallint room_type_id PK,FK
+        smallint amenity_id PK,FK
+    }
+    GUEST {
+        int guest_id PK
+        varchar first_name
+        varchar last_name
+        varchar email UK
+        varchar phone
+        date date_of_birth
+        char nationality
+        datetime created_at
+    }
+    STAFF {
+        int staff_id PK
+        int hotel_id FK
+        varchar first_name
+        varchar last_name
+        enum role
+        varchar email UK
+        date hire_date
+    }
+    BOOKING {
+        int booking_id PK
+        int guest_id FK
+        int created_by_staff FK "NULL = online"
+        datetime booking_date
+        enum status
+        tinyint num_guests
+        varchar special_requests
+    }
+    BOOKING_ROOM {
+        int booking_room_id PK
+        int booking_id FK
+        int room_id FK
+        date check_in_date
+        date check_out_date "CHECK > check_in"
+        decimal nightly_rate "price snapshot"
+    }
+    PAYMENT {
+        int payment_id PK
+        int booking_id FK
+        decimal amount "CHECK > 0"
+        enum method
+        enum status
+        varchar transaction_ref UK
+        datetime paid_at
+    }
+    SERVICE {
+        smallint service_id PK
+        varchar name UK
+        decimal price
+    }
+    BOOKING_SERVICE {
+        int booking_service_id PK
+        int booking_id FK
+        smallint service_id FK
+        smallint quantity
+        decimal unit_price "price snapshot"
+        date used_on
+    }
+    REVIEW {
+        int review_id PK
+        int booking_id FK,UK
+        tinyint rating "CHECK 1-5"
+        varchar comment
+        datetime created_at
+    }

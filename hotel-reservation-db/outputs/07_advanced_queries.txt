@@ -1,0 +1,174 @@
++-----------+-----------------------+-------------+--------------+------------------+------------+----------------------------+
+| movement  | hotel                 | room_number | room_type    | guest            | num_guests | special_requests           |
++-----------+-----------------------+-------------+--------------+------------------+------------+----------------------------+
+| ARRIVAL   | Alster Harbour Hotel  | 103         | Double       | Leon Costa       |          1 | NULL                       |
+| ARRIVAL   | Alster Harbour Hotel  | 104         | Double       | Priya Weber      |          2 | NULL                       |
+| ARRIVAL   | Alster Harbour Hotel  | 202         | Twin         | Mia Dubois       |          2 | NULL                       |
+| ARRIVAL   | Isar Garden Hotel     | 303         | Family Suite | Olivia Schneider |          4 | NULL                       |
+| ARRIVAL   | Isar Garden Hotel     | 304         | Family Suite | Jonas Schmidt    |          2 | Celebrating an anniversary |
+| ARRIVAL   | Spree Riverside Hotel | 103         | Double       | Zoe García       |          4 | Late arrival (after 22:00) |
+| ARRIVAL   | Spree Riverside Hotel | 202         | Twin         | Ben Hoffmann     |          1 | NULL                       |
+| ARRIVAL   | Spree Riverside Hotel | 301         | Twin         | Zoe Dubois       |          2 | NULL                       |
+| ARRIVAL   | Spree Riverside Hotel | 303         | Family Suite | Zoe García       |          4 | Late arrival (after 22:00) |
+| DEPARTURE | Alster Harbour Hotel  | 202         | Twin         | Priya Dubois     |          2 | High floor please          |
+| DEPARTURE | Isar Garden Hotel     | 303         | Family Suite | Anna Johnson     |          2 | NULL                       |
+| DEPARTURE | Isar Garden Hotel     | 304         | Family Suite | Jonas O'Brien    |          3 | NULL                       |
+| DEPARTURE | Spree Riverside Hotel | 103         | Double       | Priya Johnson    |          3 | Extra pillows              |
+| DEPARTURE | Spree Riverside Hotel | 202         | Twin         | Priya Johnson    |          3 | Extra pillows              |
+| DEPARTURE | Spree Riverside Hotel | 301         | Twin         | Omar Novak       |          2 | NULL                       |
+| DEPARTURE | Spree Riverside Hotel | 303         | Family Suite | Sofia Müller     |          1 | Baby cot required          |
++-----------+-----------------------+-------------+--------------+------------------+------------+----------------------------+
++-----------------------+---------+----------+-------------+--------------+
+| hotel                 | month   | bookings | room_nights | room_revenue |
++-----------------------+---------+----------+-------------+--------------+
+| Alster Harbour Hotel  | 2026-01 |       65 |         243 |     33115.50 |
+| Alster Harbour Hotel  | 2026-02 |       64 |         212 |     27910.80 |
+| Alster Harbour Hotel  | 2026-03 |       64 |         233 |     35031.00 |
+| Alster Harbour Hotel  | 2026-04 |       62 |         241 |     38335.00 |
+| Alster Harbour Hotel  | 2026-05 |       59 |         205 |     29133.00 |
+| Alster Harbour Hotel  | 2026-06 |       77 |         258 |     44189.90 |
+| Alster Harbour Hotel  | 2026-07 |       69 |         241 |     42436.15 |
+| Alster Harbour Hotel  | 2026-08 |       66 |         242 |     43276.80 |
+| Alster Harbour Hotel  | 2026-09 |       68 |         201 |     28093.00 |
+| Alster Harbour Hotel  | 2026-10 |       79 |         218 |     29956.00 |
+| Alster Harbour Hotel  | 2026-11 |       78 |         276 |     41552.00 |
+| Alster Harbour Hotel  | 2026-12 |       72 |         266 |     43896.60 |
+| Isar Garden Hotel     | 2026-01 |       27 |         114 |     14101.20 |
+| Isar Garden Hotel     | 2026-02 |       35 |         132 |     16702.20 |
+| Isar Garden Hotel     | 2026-03 |       35 |         141 |     21969.00 |
+| Isar Garden Hotel     | 2026-04 |       34 |         145 |     22113.00 |
+| Isar Garden Hotel     | 2026-05 |       34 |         120 |     18576.00 |
+| Isar Garden Hotel     | 2026-06 |       30 |         103 |     19592.55 |
+| Isar Garden Hotel     | 2026-07 |       44 |         154 |     26289.00 |
+| Isar Garden Hotel     | 2026-08 |       34 |         110 |     18977.30 |
+| Isar Garden Hotel     | 2026-09 |       44 |         143 |     21639.00 |
+| Isar Garden Hotel     | 2026-10 |       47 |         160 |     23054.00 |
+| Isar Garden Hotel     | 2026-11 |       46 |         196 |     28648.00 |
+| Isar Garden Hotel     | 2026-12 |       25 |          98 |     15468.20 |
+| Spree Riverside Hotel | 2026-01 |       70 |         212 |     29500.20 |
+| Spree Riverside Hotel | 2026-02 |       58 |         186 |     26028.00 |
+| Spree Riverside Hotel | 2026-03 |       71 |         241 |     37219.00 |
+| Spree Riverside Hotel | 2026-04 |       69 |         225 |     33029.00 |
+| Spree Riverside Hotel | 2026-05 |       76 |         237 |     36639.00 |
+| Spree Riverside Hotel | 2026-06 |       67 |         241 |     41095.25 |
+| Spree Riverside Hotel | 2026-07 |       65 |         221 |     38337.55 |
+| Spree Riverside Hotel | 2026-08 |       79 |         249 |     43678.15 |
+| Spree Riverside Hotel | 2026-09 |       79 |         294 |     44064.00 |
+| Spree Riverside Hotel | 2026-10 |       64 |         224 |     34146.00 |
+| Spree Riverside Hotel | 2026-11 |       71 |         281 |     42551.00 |
+| Spree Riverside Hotel | 2026-12 |       75 |         251 |     41490.90 |
++-----------------------+---------+----------+-------------+--------------+
++-----------------------+-------+-----------------------+------------------+---------------+
+| hotel                 | rooms | room_nights_available | room_nights_sold | occupancy_pct |
++-----------------------+-------+-----------------------+------------------+---------------+
+| Spree Riverside Hotel |    15 |                   465 |              251 |          54.0 |
+| Alster Harbour Hotel  |    15 |                   465 |              217 |          46.7 |
+| Isar Garden Hotel     |    15 |                   465 |              163 |          35.1 |
++-----------------------+-------+-----------------------+------------------+---------------+
++-----------------+-------------+--------+-----------+----------------+
+| room_type       | room_nights | adr    | revenue   | pct_of_revenue |
++-----------------+-------------+--------+-----------+----------------+
+| Deluxe King     |        2620 | 175.25 | 459164.55 |           22.8 |
+| Family Suite    |        1744 | 237.28 | 413814.45 |           20.6 |
+| Double          |        3287 | 123.51 | 405986.35 |           20.2 |
+| Twin            |        2548 | 119.47 | 304399.25 |           15.1 |
+| Executive Suite |         914 | 309.93 | 283272.60 |           14.1 |
+| Single          |        1760 |  81.75 | 143878.75 |            7.2 |
++-----------------+-------------+--------+-----------+----------------+
++------------+----------------+-------------+-------+-------------+
+| spend_rank | guest          | nationality | stays | total_spend |
++------------+----------------+-------------+-------+-------------+
+|          1 | Fatima Costa   | DE          |    15 |    12537.30 |
+|          2 | Olivia Schmidt | DE          |    14 |    12262.20 |
+|          3 | Yuki Jensen    | DE          |    15 |    12232.10 |
+|          4 | Priya Yilmaz   | JP          |    15 |    11065.00 |
+|          5 | Sofia Müller   | US          |    15 |    10994.30 |
+|          6 | James Fischer  | PL          |     8 |    10921.30 |
+|          7 | James Johnson  | NL          |    14 |    10831.90 |
+|          8 | Chloe Patel    | AT          |    10 |    10703.15 |
+|          9 | Omar Tanaka    | IT          |    18 |    10268.30 |
+|         10 | Yuki Schneider | FR          |    17 |    10056.90 |
++------------+----------------+-------------+-------+-------------+
++-----------------------+---------+------------+---------------+------------+
+| hotel                 | reviews | avg_rating | pct_five_star | complaints |
++-----------------------+---------+------------+---------------+------------+
+| Alster Harbour Hotel  |     723 |       3.98 |          36.9 |         74 |
+| Spree Riverside Hotel |     733 |       3.93 |          36.0 |         86 |
+| Isar Garden Hotel     |     395 |       3.90 |          33.9 |         46 |
++-----------------------+---------+------------+---------------+------------+
++---------+-----------+------------+----------------+------------+
+| month   | cash_in   | cumulative | change_vs_prev | pct_change |
++---------+-----------+------------+----------------+------------+
+| 2026-01 |  99295.94 |   99295.94 |           NULL |       NULL |
+| 2026-02 |  81705.47 |  181001.41 |      -17590.47 |      -17.7 |
+| 2026-03 | 102178.92 |  283180.33 |       20473.45 |       25.1 |
+| 2026-04 | 101362.27 |  384542.60 |        -816.65 |       -0.8 |
+| 2026-05 | 108465.12 |  493007.72 |        7102.85 |        7.0 |
+| 2026-06 | 118485.55 |  611493.27 |       10020.43 |        9.2 |
+| 2026-07 | 122574.92 |  734068.19 |        4089.37 |        3.5 |
+| 2026-08 | 116437.11 |  850505.30 |       -6137.81 |       -5.0 |
+| 2026-09 | 106692.40 |  957197.70 |       -9744.71 |       -8.4 |
+| 2026-10 | 110665.50 | 1067863.20 |        3973.10 |        3.7 |
+| 2026-11 |  90767.91 | 1158631.11 |      -19897.59 |      -18.0 |
++---------+-----------+------------+----------------+------------+
++-----------------------+----------+-----------+-----------------+---------------+
+| hotel                 | bookings | cancelled | cancel_rate_pct | avg_lead_days |
++-----------------------+----------+-----------+-----------------+---------------+
+| Spree Riverside Hotel |     1620 |       139 |             8.6 |          63.0 |
+| Alster Harbour Hotel  |     1554 |       125 |             8.0 |          62.5 |
+| Isar Garden Hotel     |      826 |        53 |             6.4 |          63.7 |
++-----------------------+----------+-----------+-----------------+---------------+
++------------+----------+-------------------+----------------+
+| channel    | bookings | avg_booking_value | avg_party_size |
++------------+----------+-------------------+----------------+
+| Front desk |     2155 |            615.52 |           1.82 |
+| Online     |     1528 |            606.52 |           1.82 |
++------------+----------+-------------------+----------------+
++---------------------+------------+----------+-----------+
+| service             | units_sold | revenue  | pct_share |
++---------------------+------------+----------+-----------+
+| Spa treatment       |        793 | 70577.00 |      29.1 |
+| Airport transfer    |        839 | 46145.00 |      19.0 |
+| Room service dinner |        879 | 33402.00 |      13.8 |
+| Late check-out      |        788 | 31520.00 |      13.0 |
+| Breakfast buffet    |        906 | 19932.00 |       8.2 |
+| Parking (per day)   |        935 | 16830.00 |       6.9 |
+| Laundry             |        901 | 13515.00 |       5.6 |
+| Bike rental         |        898 | 10776.00 |       4.4 |
++---------------------+------------+----------+-----------+
++----------+--------------+-----------------------------+-----------------+
+| guest_id | guest        | email                       | completed_stays |
++----------+--------------+-----------------------------+-----------------+
+|      303 | Paul Fischer | paul.fischer73@mail.example |               7 |
+|      336 | Lea Wang     | lea.wang74@mail.example     |               6 |
+|      150 | Jonas Jensen | jonas.jensen89@mail.example |               4 |
+|      353 | Lucas Weber  | lucas.weber69@mail.example  |               4 |
++----------+--------------+-----------------------------+-----------------+
++------------+------------+----------------+-----------------------+------------+------------+-----------+------------+---------+
+| booking_id | status     | guest_name     | hotel                 | check_in   | check_out  | total_due | total_paid | balance |
++------------+------------+----------------+-----------------------+------------+------------+-----------+------------+---------+
+|       3373 | pending    | Elena Johnson  | Isar Garden Hotel     | 2027-01-17 | 2027-01-27 |   2592.00 |       0.00 | 2592.00 |
+|         23 | checked_in | Zoe García     | Spree Riverside Hotel | 2026-11-24 | 2026-12-01 |   2845.00 |     853.50 | 1991.50 |
+|       2166 | confirmed  | Mateo Tanaka   | Spree Riverside Hotel | 2027-02-08 | 2027-02-15 |   1883.70 |       0.00 | 1883.70 |
+|       2845 | pending    | Priya Dubois   | Alster Harbour Hotel  | 2026-12-17 | 2026-12-27 |   1859.00 |       0.00 | 1859.00 |
+|        614 | pending    | Lukas Hoffmann | Spree Riverside Hotel | 2026-12-11 | 2026-12-18 |   1763.30 |       0.00 | 1763.30 |
+|       2316 | confirmed  | Mateo Rossi    | Alster Harbour Hotel  | 2026-12-18 | 2026-12-25 |   1763.30 |       0.00 | 1763.30 |
+|       2781 | confirmed  | Olivia Dubois  | Spree Riverside Hotel | 2026-12-15 | 2026-12-20 |   1644.50 |       0.00 | 1644.50 |
+|       1460 | confirmed  | Chen Dubois    | Alster Harbour Hotel  | 2026-12-24 | 2026-12-31 |   2217.60 |     665.28 | 1552.32 |
+|       2610 | pending    | Chen Dubois    | Spree Riverside Hotel | 2027-01-18 | 2027-01-28 |   1521.00 |       0.00 | 1521.00 |
+|        812 | confirmed  | Priya Becker   | Spree Riverside Hotel | 2027-02-07 | 2027-02-17 |   1521.00 |       0.00 | 1521.00 |
++------------+------------+----------------+-----------------------+------------+------------+-----------+------------+---------+
++---------------+-----------------------+------------+------------+
+| guest         | last_hotel            | last_stay  | days_since |
++---------------+-----------------------+------------+------------+
+| Chen Fischer  | Alster Harbour Hotel  | 2025-11-04 |        385 |
+| Lukas Patel   | Isar Garden Hotel     | 2025-11-17 |        372 |
+| Emma Yilmaz   | Spree Riverside Hotel | 2025-12-30 |        329 |
+| Emma Novak    | Isar Garden Hotel     | 2026-01-01 |        327 |
+| Mia Dubois    | Alster Harbour Hotel  | 2026-01-02 |        326 |
+| Paul Kowalski | Alster Harbour Hotel  | 2026-01-06 |        322 |
+| Lea Jensen    | Alster Harbour Hotel  | 2026-02-20 |        277 |
+| Fatima Costa  | Spree Riverside Hotel | 2026-03-15 |        254 |
+| James Becker  | Alster Harbour Hotel  | 2026-03-25 |        244 |
+| Mia Becker    | Alster Harbour Hotel  | 2026-03-31 |        238 |
++---------------+-----------------------+------------+------------+

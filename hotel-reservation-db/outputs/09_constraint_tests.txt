@@ -1,0 +1,512 @@
+--------------
+-- =====================================================================
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--  Hotel Reservation System  |  09_constraint_tests.sql
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--  Negative tests: every statement marked EXPECT ERROR must be rejected
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--  by a constraint, trigger or procedure. Run with --force so the
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--  client continues after each expected error:
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--      mysql --force -u root -p < sql/09_constraint_tests.sql
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--  Part A runs inside a transaction that is rolled back at the end, so
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+--  the data is left unchanged.
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- =====================================================================
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SET NAMES utf8mb4
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- pick a future, active stay to clash with
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT br.room_id, br.check_in_date, br.check_out_date
+  INTO @room, @in, @out
+  FROM booking_room br JOIN booking b ON b.booking_id = br.booking_id
+ WHERE b.status = 'confirmed' ORDER BY br.check_in_date LIMIT 1
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SET @done_booking  = (SELECT MIN(booking_id) FROM booking WHERE status = 'checked_out')
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SET @future_booking = (SELECT MIN(booking_id) FROM booking WHERE status = 'confirmed')
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SET @cancelled     = (SELECT MIN(booking_id) FROM booking WHERE status = 'cancelled')
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO booking (guest_id, status, num_guests) VALUES (1, 'confirmed', 1)
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SET @b = LAST_INSERT_ID()
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT 'T1 overlapping stay in an occupied room -> EXPECT ERROR (trigger)' AS test
+--------------
+
++-------------------------------------------------------------------+
+| test                                                              |
++-------------------------------------------------------------------+
+| T1 overlapping stay in an occupied room -> EXPECT ERROR (trigger) |
++-------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO booking_room (booking_id, room_id, check_in_date, check_out_date, nightly_rate)
+VALUES (@b, @room, @in, DATE_ADD(@in, INTERVAL 1 DAY), 100)
+--------------
+
+ERROR 1644 (45000) at line 27: Room already booked for some of these dates
+--------------
+SELECT 'T2 back-to-back stay (arrive on the day the last guest leaves) -> EXPECT SUCCESS' AS test
+--------------
+
++----------------------------------------------------------------------------------+
+| test                                                                             |
++----------------------------------------------------------------------------------+
+| T2 back-to-back stay (arrive on the day the last guest leaves) -> EXPECT SUCCESS |
++----------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO booking_room (booking_id, room_id, check_in_date, check_out_date, nightly_rate)
+VALUES (@b, @room, @out, DATE_ADD(@out, INTERVAL 1 DAY), 100)
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SELECT ROW_COUNT() AS rows_inserted
+--------------
+
++---------------+
+| rows_inserted |
++---------------+
+|             1 |
++---------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT 'T3 check-out before check-in -> EXPECT ERROR (CHECK ck_br_dates)' AS test
+--------------
+
++------------------------------------------------------------------+
+| test                                                             |
++------------------------------------------------------------------+
+| T3 check-out before check-in -> EXPECT ERROR (CHECK ck_br_dates) |
++------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO booking_room (booking_id, room_id, check_in_date, check_out_date, nightly_rate)
+VALUES (@b, 1, '2027-06-10', '2027-06-08', 100)
+--------------
+
+ERROR 3819 (HY000) at line 36: Check constraint 'ck_br_dates' is violated.
+--------------
+SELECT 'T4 room that does not exist -> EXPECT ERROR (FK fk_br_room)' AS test
+--------------
+
++-------------------------------------------------------------+
+| test                                                        |
++-------------------------------------------------------------+
+| T4 room that does not exist -> EXPECT ERROR (FK fk_br_room) |
++-------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO booking_room (booking_id, room_id, check_in_date, check_out_date, nightly_rate)
+VALUES (@b, 9999, '2027-06-10', '2027-06-12', 100)
+--------------
+
+ERROR 1452 (23000) at line 40: Cannot add or update a child row: a foreign key constraint fails (`hotel_reservation`.`booking_room`, CONSTRAINT `fk_br_room` FOREIGN KEY (`room_id`) REFERENCES `room` (`room_id`) ON DELETE RESTRICT ON UPDATE CASCADE)
+--------------
+SELECT 'T5 duplicate guest e-mail -> EXPECT ERROR (UNIQUE uq_guest_email)' AS test
+--------------
+
++-------------------------------------------------------------------+
+| test                                                              |
++-------------------------------------------------------------------+
+| T5 duplicate guest e-mail -> EXPECT ERROR (UNIQUE uq_guest_email) |
++-------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO guest (first_name, last_name, email)
+SELECT 'Copy', 'Cat', email FROM guest WHERE guest_id = 1
+--------------
+
+ERROR 1062 (23000) at line 44: Duplicate entry 'fatima.fischer4@mail.example' for key 'guest.uq_guest_email'
+--------------
+SELECT 'T6 malformed e-mail -> EXPECT ERROR (CHECK ck_guest_email)' AS test
+--------------
+
++------------------------------------------------------------+
+| test                                                       |
++------------------------------------------------------------+
+| T6 malformed e-mail -> EXPECT ERROR (CHECK ck_guest_email) |
++------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO guest (first_name, last_name, email) VALUES ('No', 'At', 'not-an-email')
+--------------
+
+ERROR 3819 (HY000) at line 48: Check constraint 'ck_guest_email' is violated.
+--------------
+SELECT 'T7 review rating 6 -> EXPECT ERROR (CHECK ck_review_rating)' AS test
+--------------
+
++-------------------------------------------------------------+
+| test                                                        |
++-------------------------------------------------------------+
+| T7 review rating 6 -> EXPECT ERROR (CHECK ck_review_rating) |
++-------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+DELETE FROM review WHERE booking_id = @done_booking
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+INSERT INTO review (booking_id, rating) VALUES (@done_booking, 6)
+--------------
+
+ERROR 3819 (HY000) at line 52: Check constraint 'ck_review_rating' is violated.
+--------------
+SELECT 'T8 review before the stay is over -> EXPECT ERROR (trigger)' AS test
+--------------
+
++-------------------------------------------------------------+
+| test                                                        |
++-------------------------------------------------------------+
+| T8 review before the stay is over -> EXPECT ERROR (trigger) |
++-------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO review (booking_id, rating) VALUES (@future_booking, 5)
+--------------
+
+ERROR 1644 (45000) at line 55: Reviews are only allowed after check-out
+--------------
+SELECT 'T9 negative payment -> EXPECT ERROR (CHECK ck_payment_amount)' AS test
+--------------
+
++---------------------------------------------------------------+
+| test                                                          |
++---------------------------------------------------------------+
+| T9 negative payment -> EXPECT ERROR (CHECK ck_payment_amount) |
++---------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO payment (booking_id, amount, method, transaction_ref)
+VALUES (@future_booking, -50, 'cash', 'TXN-NEG')
+--------------
+
+ERROR 3819 (HY000) at line 58: Check constraint 'ck_payment_amount' is violated.
+--------------
+SELECT 'T10 payment for a cancelled booking -> EXPECT ERROR (trigger)' AS test
+--------------
+
++---------------------------------------------------------------+
+| test                                                          |
++---------------------------------------------------------------+
+| T10 payment for a cancelled booking -> EXPECT ERROR (trigger) |
++---------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+INSERT INTO payment (booking_id, amount, method, transaction_ref)
+VALUES (@cancelled, 50, 'cash', 'TXN-CANCELLED')
+--------------
+
+ERROR 1644 (45000) at line 62: Cannot take payment for a cancelled booking
+--------------
+SELECT 'T11 re-open a checked-out booking -> EXPECT ERROR (status-flow trigger)' AS test
+--------------
+
++-------------------------------------------------------------------------+
+| test                                                                    |
++-------------------------------------------------------------------------+
+| T11 re-open a checked-out booking -> EXPECT ERROR (status-flow trigger) |
++-------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+UPDATE booking SET status = 'confirmed' WHERE booking_id = @done_booking
+--------------
+
+ERROR 1644 (45000) at line 66: Illegal booking status change
+--------------
+SELECT 'T12 delete a guest who has bookings -> EXPECT ERROR (FK ON DELETE RESTRICT)' AS test
+--------------
+
++-----------------------------------------------------------------------------+
+| test                                                                        |
++-----------------------------------------------------------------------------+
+| T12 delete a guest who has bookings -> EXPECT ERROR (FK ON DELETE RESTRICT) |
++-----------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+DELETE FROM guest WHERE guest_id = 1
+--------------
+
+ERROR 1451 (23000) at line 69: Cannot delete or update a parent row: a foreign key constraint fails (`hotel_reservation`.`booking`, CONSTRAINT `fk_booking_guest` FOREIGN KEY (`guest_id`) REFERENCES `guest` (`guest_id`) ON DELETE RESTRICT ON UPDATE CASCADE)
+--------------
+SELECT 'T13 delete a hotel that has rooms -> EXPECT ERROR (FK ON DELETE RESTRICT)' AS test
+--------------
+
++---------------------------------------------------------------------------+
+| test                                                                      |
++---------------------------------------------------------------------------+
+| T13 delete a hotel that has rooms -> EXPECT ERROR (FK ON DELETE RESTRICT) |
++---------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+DELETE FROM hotel WHERE hotel_id = 1
+--------------
+
+ERROR 1451 (23000) at line 72: Cannot delete or update a parent row: a foreign key constraint fails (`hotel_reservation`.`room`, CONSTRAINT `fk_room_hotel` FOREIGN KEY (`hotel_id`) REFERENCES `hotel` (`hotel_id`) ON DELETE RESTRICT ON UPDATE CASCADE)
+--------------
+SELECT 'T14 delete a booking that has payments -> EXPECT ERROR (FK fk_payment_booking)' AS test
+--------------
+
++--------------------------------------------------------------------------------+
+| test                                                                           |
++--------------------------------------------------------------------------------+
+| T14 delete a booking that has payments -> EXPECT ERROR (FK fk_payment_booking) |
++--------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+DELETE FROM booking WHERE booking_id = @done_booking
+--------------
+
+ERROR 1451 (23000) at line 75: Cannot delete or update a parent row: a foreign key constraint fails (`hotel_reservation`.`payment`, CONSTRAINT `fk_payment_booking` FOREIGN KEY (`booking_id`) REFERENCES `booking` (`booking_id`) ON DELETE RESTRICT)
+--------------
+SELECT 'T15 hotel with 7 stars -> EXPECT ERROR (CHECK ck_hotel_stars)' AS test
+--------------
+
++---------------------------------------------------------------+
+| test                                                          |
++---------------------------------------------------------------+
+| T15 hotel with 7 stars -> EXPECT ERROR (CHECK ck_hotel_stars) |
++---------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+UPDATE hotel SET star_rating = 7 WHERE hotel_id = 1
+--------------
+
+ERROR 3819 (HY000) at line 78: Check constraint 'ck_hotel_stars' is violated.
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- ---------------------------------------------------------------------
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- Part B: procedure-level business rules (procedures manage their own
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- transactions, so they run outside the block above)
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+-- ---------------------------------------------------------------------
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT 'T16 five guests in a single room -> EXPECT ERROR (sp_create_booking)' AS test
+--------------
+
++----------------------------------------------------------------------+
+| test                                                                 |
++----------------------------------------------------------------------+
+| T16 five guests in a single room -> EXPECT ERROR (sp_create_booking) |
++----------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+CALL sp_create_booking(1, 1, '2027-06-01', '2027-06-03', 5, NULL, @x)
+--------------
+
+ERROR 1644 (45000) at line 87: Too many guests for this room
+--------------
+SELECT 'T17 booking in the past -> EXPECT ERROR (sp_create_booking)' AS test
+--------------
+
++-------------------------------------------------------------+
+| test                                                        |
++-------------------------------------------------------------+
+| T17 booking in the past -> EXPECT ERROR (sp_create_booking) |
++-------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+CALL sp_create_booking(1, 1, '2020-01-01', '2020-01-03', 1, NULL, @x)
+--------------
+
+ERROR 1644 (45000) at line 90: Check-in date is in the past
+--------------
+SELECT 'T18 room under maintenance -> EXPECT ERROR (sp_create_booking)' AS test
+--------------
+
++----------------------------------------------------------------+
+| test                                                           |
++----------------------------------------------------------------+
+| T18 room under maintenance -> EXPECT ERROR (sp_create_booking) |
++----------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SET @maint = (SELECT MIN(room_id) FROM room WHERE status = 'maintenance')
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+CALL sp_create_booking(1, @maint, '2027-06-01', '2027-06-03', 1, NULL, @x)
+--------------
+
+ERROR 1644 (45000) at line 94: Room is not in service
+--------------
+SELECT 'T19 check-out with unpaid balance -> EXPECT ERROR (sp_check_out)' AS test
+--------------
+
++------------------------------------------------------------------+
+| test                                                             |
++------------------------------------------------------------------+
+| T19 check-out with unpaid balance -> EXPECT ERROR (sp_check_out) |
++------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SET @inhouse = (SELECT MIN(booking_id) FROM booking WHERE status = 'checked_in')
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+CALL sp_check_out(@inhouse)
+--------------
+
+ERROR 1644 (45000) at line 98: Outstanding balance - take payment before check-out
+--------------
+SELECT 'T20 cancel a stay that already happened -> EXPECT ERROR (sp_cancel_booking)' AS test
+--------------
+
++-----------------------------------------------------------------------------+
+| test                                                                        |
++-----------------------------------------------------------------------------+
+| T20 cancel a stay that already happened -> EXPECT ERROR (sp_cancel_booking) |
++-----------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+CALL sp_cancel_booking(@done_booking)
+--------------
+
+ERROR 1644 (45000) at line 101: Only pending or confirmed bookings can be cancelled
+--------------
+SELECT 'Data unchanged check' AS test,
+       (SELECT COUNT(*) FROM booking) AS bookings,
+       (SELECT COUNT(*) FROM guest)   AS guests
+--------------
+
++----------------------+----------+--------+
+| test                 | bookings | guests |
++----------------------+----------+--------+
+| Data unchanged check |     4000 |    400 |
++----------------------+----------+--------+
+1 row in set (0.00 sec)
+
+Bye
