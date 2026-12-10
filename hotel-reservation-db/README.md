@@ -5,7 +5,7 @@ B103 Databases & Big Data: individual project.
 A normalised (3NF) MySQL database for a chain of three hotels. It manages rooms, room types, amenities, guests, staff, multi-room bookings, payments, extra services and reviews. Business rules are enforced in the database itself, through constraints, triggers and transactional stored procedures, so every application that uses it gets the same guarantees.
 
 * **Video demo:** (https://youtu.be/1QOTiKzDWYo)
-* **Report:** _add your link here (or see Canvas submission)_
+* **Report:** (https://github.com/ryanminds7-ui/hotel-reservation-db/blob/main/B103%20Databases%20%26%20Big%20Data%20%E2%80%93%20Ryan's%20Individual%20Project%20Report_%20Hotel%20Reservation%20System.pdf)
 
 ![ER diagram](docs/er_diagram.png)
 
